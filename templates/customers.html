@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customers | CRM</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;
+}
+
+body{
+background:#eef2f7;
+}
+
+.container{
+display:flex;
+min-height:100vh;
+}
+
+/* Sidebar */
+
+.sidebar{
+width:240px;
+background:#0d1829;
+color:white;
+padding:20px;
+}
+
+.sidebar h2{
+margin-bottom:30px;
+text-align:center;
+}
+
+.sidebar ul{
+list-style:none;
+}
+
+.sidebar li{
+margin-bottom:10px;
+border-radius:8px;
+transition:.3s;
+}
+
+.sidebar li:hover{
+background:#374151;
+}
+
+.sidebar li a{
+display:block;
+padding:15px;
+color:white;
+text-decoration:none;
+}
+
+.sidebar li.active{
+background:#2563eb;
+}
+
+.sidebar i{
+margin-right:10px;
+}
+
+/* Main */
+
+.main{
+flex:1;
+padding:20px;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+flex-wrap:wrap;
+gap:15px;
+}
+
+.header h1{
+color:#111827;
+}
+
+.search-box{
+background:white;
+padding:10px 15px;
+border-radius:10px;
+display:flex;
+align-items:center;
+gap:10px;
+box-shadow:0 3px 10px rgba(0,0,0,.06);
+margin-bottom:20px;
+}
+
+.search-box input{
+border:none;
+outline:none;
+flex:1;
+font-size:15px;
+}
+
+.search-box button{
+background:#2563eb;
+color:white;
+border:none;
+padding:8px 16px;
+border-radius:6px;
+cursor:pointer;
+}
+
+.customer-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:20px;
+}
+
+.customer-card{
+background:white;
+padding:22px;
+border-radius:12px;
+box-shadow:0 3px 10px rgba(0,0,0,.08);
+}
+
+.customer-card h3{
+color:#111827;
+margin-bottom:15px;
+font-size:20px;
+}
+
+.stat-row{
+display:flex;
+justify-content:space-between;
+margin-bottom:8px;
+font-size:14px;
+color:#444;
+}
+
+.stat-row b{
+color:#111827;
+}
+
+.badges{
+display:flex;
+gap:8px;
+margin:15px 0;
+flex-wrap:wrap;
+}
+
+.badge{
+padding:4px 10px;
+border-radius:20px;
+color:white;
+font-size:12px;
+}
+
+.badge.delivered{ background:#16a34a; }
+.badge.intransit{ background:#f59e0b; }
+.badge.pending{ background:#ef4444; }
+
+.view-link{
+display:inline-block;
+margin-top:10px;
+color:#2563eb;
+text-decoration:none;
+font-weight:600;
+font-size:14px;
+}
+
+.view-link:hover{
+text-decoration:underline;
+}
+
+.empty-state{
+background:white;
+padding:40px;
+border-radius:12px;
+text-align:center;
+color:#999;
+box-shadow:0 3px 10px rgba(0,0,0,.08);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+
+<h2>🚚 Logistics </h2>
+
+<ul>
+<li><a href="/home"><i class="fa fa-chart-line"></i>Dashboard</a></li>
+<li><a href="/shipments"><i class="fa fa-truck"></i>Shipments</a></li>
+<li class="active"><a href="/customers"><i class="fa fa-users"></i>Customers</a></li>
+<li><a href="/inventory"><i class="fa fa-box"></i>Inventory</a></li>
+<li><a href="/invoices"><i class="fa fa-file"></i>Invoices</a></li>
+<li><a href="/settings"><i class="fa fa-gear"></i>Settings</a></li>
+<li><a href="/logout"><i class="fa fa-sign-out"></i>Logout</a></li>
+</ul>
+
+</div>
+
+<div class="main">
+
+<div class="header">
+<h1>Customers</h1>
+</div>
+
+<form class="search-box" method="GET" action="/customers">
+<i class="fa fa-search"></i>
+<input type="text" name="q" placeholder="Search by customer name..." value="{{.Query}}">
+<button type="submit">Search</button>
+</form>
+
+{{if .Customers}}
+<div class="customer-grid">
+{{range .Customers}}
+<div class="customer-card">
+
+<h3>{{.Name}}</h3>
+
+<div class="stat-row">
+<span>Total Shipments</span>
+<b>{{.Total}}</b>
+</div>
+
+<div class="badges">
+<span class="badge delivered">{{.Delivered}} Delivered</span>
+<span class="badge intransit">{{.InTransit}} In Transit</span>
+<span class="badge pending">{{.Pending}} Pending</span>
+</div>
+
+<a class="view-link" href="/shipments?q={{.Name}}">View Shipments →</a>
+
+</div>
+{{end}}
+</div>
+{{else}}
+<div class="empty-state">
+No customers found{{if .Query}} for "{{.Query}}"{{end}}.
+</div>
+{{end}}
+
+</div>
+
+</div>
+
+</body>
+</html>

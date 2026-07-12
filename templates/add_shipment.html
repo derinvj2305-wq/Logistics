@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Shipment | CRM</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(-45deg,#1d2671,#2563eb,#00c6ff,#0072ff);
+    background-size:400% 400%;
+    animation:gradient 12s ease infinite;
+}
+
+@keyframes gradient{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.form-box{
+    width:420px;
+    padding:40px;
+    border-radius:20px;
+    backdrop-filter:blur(20px);
+    background:rgba(255,255,255,.15);
+    border:1px solid rgba(255,255,255,.25);
+    box-shadow:0 25px 45px rgba(0,0,0,.25);
+    color:white;
+}
+
+h2{
+    text-align:center;
+    margin-bottom:8px;
+    font-size:28px;
+}
+
+.subtitle{
+    text-align:center;
+    margin-bottom:25px;
+    color:#eee;
+    font-size:14px;
+}
+
+.input-group{
+    margin-bottom:18px;
+}
+
+label{
+    display:block;
+    margin-bottom:6px;
+    font-size:13px;
+    color:#eee;
+}
+
+input, select{
+    width:100%;
+    padding:12px 16px;
+    border:none;
+    border-radius:10px;
+    outline:none;
+    background:rgba(255,255,255,.18);
+    color:white;
+    font-size:15px;
+}
+
+input::placeholder{
+    color:#ddd;
+}
+
+select option{
+    color:#000;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#00d4ff;
+    color:white;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:5px;
+}
+
+button:hover{
+    background:#0099ff;
+}
+
+.back-link{
+    display:block;
+    text-align:center;
+    margin-top:18px;
+    color:#fff;
+    font-size:14px;
+    text-decoration:none;
+}
+
+.back-link:hover{
+    text-decoration:underline;
+}
+</style>
+</head>
+
+<body>
+
+<div class="form-box">
+
+    <h2>Add New Shipment</h2>
+    <p class="subtitle">Enter shipment details below</p>
+
+    <form action="/track" method="POST">
+
+        <div class="input-group">
+            <label>Tracking ID</label>
+            <input type="text" name="tracking_id" placeholder="e.g. TRK007" required>
+        </div>
+
+        <div class="input-group">
+            <label>Customer</label>
+            <input type="text" name="customer" placeholder="Customer name" required>
+        </div>
+
+        <div class="input-group">
+            <label>Source</label>
+            <input type="text" name="source" placeholder="Origin location" required>
+        </div>
+
+        <div class="input-group">
+            <label>Destination</label>
+            <input type="text" name="destination" placeholder="Destination location" required>
+        </div>
+
+        <div class="input-group">
+            <label>Status</label>
+            <select name="status" required>
+                <option value="Pending">Pending</option>
+                <option value="In Transit">In Transit</option>
+                <option value="Delivered">Delivered</option>
+            </select>
+        </div>
+
+        <button type="submit">Add Shipment</button>
+
+    </form>
+
+    <a class="back-link" href="/home">← Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

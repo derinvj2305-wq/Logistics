@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shipments | CRM</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;
+}
+
+body{
+background:#eef2f7;
+}
+
+.container{
+display:flex;
+min-height:100vh;
+}
+
+.sidebar{
+width:240px;
+background:#0d1829;
+color:white;
+padding:20px;
+}
+
+.sidebar h2{
+margin-bottom:30px;
+text-align:center;
+}
+
+.sidebar ul{
+list-style:none;
+}
+
+.sidebar li{
+margin-bottom:10px;
+border-radius:8px;
+transition:.3s;
+}
+
+.sidebar li:hover{
+background:#374151;
+}
+
+.sidebar li a{
+display:block;
+padding:15px;
+color:white;
+text-decoration:none;
+}
+
+.sidebar li.active{
+background:#2563eb;
+}
+
+.sidebar i{
+margin-right:10px;
+}
+
+.main{
+flex:1;
+padding:20px;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+flex-wrap:wrap;
+gap:15px;
+}
+
+.header h1{
+color:#111827;
+}
+
+.header a.add-btn{
+background-color:#2563eb;
+color:white;
+border:none;
+padding:12px 22px;
+border-radius:8px;
+text-decoration:none;
+font-weight:600;
+}
+
+.search-box{
+background:white;
+padding:10px 15px;
+border-radius:10px;
+display:flex;
+align-items:center;
+gap:10px;
+box-shadow:0 3px 10px rgba(0,0,0,.06);
+margin-bottom:20px;
+}
+
+.search-box input{
+border:none;
+outline:none;
+flex:1;
+font-size:15px;
+}
+
+.search-box button{
+background:#2563eb;
+color:white;
+border:none;
+padding:8px 16px;
+border-radius:6px;
+cursor:pointer;
+}
+
+.table-box{
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 3px 10px rgba(0,0,0,.08);
+overflow-x:auto;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+min-width:700px;
+}
+
+table th{
+background:#2563eb;
+color:white;
+padding:12px;
+text-align:left;
+}
+
+table td{
+padding:12px;
+border-bottom:1px solid #ddd;
+vertical-align:middle;
+}
+
+.status{
+padding:5px 12px;
+border-radius:20px;
+color:white;
+font-size:13px;
+display:inline-block;
+}
+
+.intransit{ background:#f59e0b; }
+.delivered{ background:#16a34a; }
+.pending{ background:#ef4444; }
+
+.status-form{
+display:flex;
+gap:8px;
+align-items:center;
+}
+
+.status-form select{
+padding:6px 8px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+.status-form button{
+background:#2563eb;
+color:white;
+border:none;
+padding:6px 12px;
+border-radius:6px;
+cursor:pointer;
+font-size:13px;
+}
+
+.delete-form button{
+background:#ef4444;
+color:white;
+border:none;
+padding:6px 12px;
+border-radius:6px;
+cursor:pointer;
+font-size:13px;
+}
+
+.empty-row td{
+text-align:center;
+color:#999;
+padding:30px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+
+<h2>🚚 Logistics </h2>
+
+<ul>
+<li><a href="/home"><i class="fa fa-chart-line"></i>Dashboard</a></li>
+<li class="active"><a href="/shipments"><i class="fa fa-truck"></i>Shipments</a></li>
+<li><a href="/customers"><i class="fa fa-users"></i>Customers</a></li>
+<li><a href="/inventory"><i class="fa fa-box"></i>Inventory</a></li>
+<li><a href="/invoices"><i class="fa fa-file"></i>Invoices</a></li>
+<li><a href="/settings"><i class="fa fa-gear"></i>Settings</a></li>
+<li><a href="/logout"><i class="fa fa-sign-out"></i>Logout</a></li>
+</ul>
+
+</div>
+
+<div class="main">
+
+<div class="header">
+<h1>Shipments</h1>
+<a class="add-btn" href="/track">+ Add Shipment</a>
+</div>
+
+<form class="search-box" method="GET" action="/shipments">
+<i class="fa fa-search"></i>
+<input type="text" name="q" placeholder="Search by ID, customer, source, or destination..." value="{{.Query}}">
+<button type="submit">Search</button>
+</form>
+
+<div class="table-box">
+
+<table>
+
+<tr>
+<th>Tracking ID</th>
+<th>Customer</th>
+<th>Source</th>
+<th>Destination</th>
+<th>Status</th>
+<th>Update Status</th>
+<th>Delete</th>
+</tr>
+
+{{range .Shipments}}
+<tr>
+<td>{{.TrackingID}}</td>
+<td>{{.Customer}}</td>
+<td>{{.Source}}</td>
+<td>{{.Destination}}</td>
+<td><span class="status {{if eq .Status "In Transit"}}intransit{{else if eq .Status "Delivered"}}delivered{{else}}pending{{end}}">{{.Status}}</span></td>
+<td>
+<form class="status-form" method="POST" action="/shipments/update">
+<input type="hidden" name="tracking_id" value="{{.TrackingID}}">
+<select name="status">
+<option value="Pending" {{if eq .Status "Pending"}}selected{{end}}>Pending</option>
+<option value="In Transit" {{if eq .Status "In Transit"}}selected{{end}}>In Transit</option>
+<option value="Delivered" {{if eq .Status "Delivered"}}selected{{end}}>Delivered</option>
+</select>
+<button type="submit">Save</button>
+</form>
+</td>
+<td>
+<form class="delete-form" method="POST" action="/shipments/delete" onsubmit="return confirm('Delete shipment {{.TrackingID}}?');">
+<input type="hidden" name="tracking_id" value="{{.TrackingID}}">
+<button type="submit">Delete</button>
+</form>
+</td>
+</tr>
+{{else}}
+<tr class="empty-row">
+<td colspan="7">No shipments found{{if .Query}} for "{{.Query}}"{{end}}.</td>
+</tr>
+{{end}}
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>
